@@ -9,6 +9,7 @@ class ElectricityTokenPrice extends Model
     protected $fillable = [
         'token_amount',
         'price',
+        'kwh',
     ];
 
     protected function casts(): array
@@ -16,6 +17,7 @@ class ElectricityTokenPrice extends Model
         return [
             'token_amount' => 'integer',
             'price' => 'integer',
+            'kwh' => 'float',
         ];
     }
 }

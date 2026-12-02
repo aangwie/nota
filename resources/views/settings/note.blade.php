@@ -103,7 +103,7 @@
 
                     <div class="rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-800/40">
                         <h3 class="text-sm font-bold">Tambah Harga Token</h3>
-                        <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">Masukkan nominal token dan harga jualnya.</p>
+                        <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">Masukkan nominal token, harga jual, dan KWh yang didapat.</p>
                         <form method="POST" action="{{ route('pengaturan.nota.token.store') }}" class="mt-3 space-y-3">
                             @csrf
                             <div>
@@ -122,6 +122,15 @@
                                     <input id="token_price" name="price" type="number" min="0" step="1" required
                                         value="{{ old('price') }}" placeholder="21000"
                                         class="block w-full rounded-lg border border-neutral-300 bg-white py-2 pl-9 pr-3 text-sm shadow-sm transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-neutral-700 dark:bg-neutral-800" />
+                                </div>
+                            </div>
+                            <div>
+                                <label for="token_kwh" class="mb-1 block text-xs font-semibold text-neutral-600 dark:text-neutral-400">KWh Didapat</label>
+                                <div class="relative">
+                                    <input id="token_kwh" name="kwh" type="number" min="0" step="0.01" required
+                                        value="{{ old('kwh') }}" placeholder="13.70"
+                                        class="block w-full rounded-lg border border-neutral-300 bg-white py-2 pl-3 pr-12 text-sm shadow-sm transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-neutral-700 dark:bg-neutral-800" />
+                                    <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-sm font-semibold text-neutral-400">kWh</span>
                                 </div>
                             </div>
                             <button type="submit"
@@ -152,6 +161,7 @@
                                         <th class="px-4 py-3">No</th>
                                         <th class="px-4 py-3">Nominal Token</th>
                                         <th class="px-4 py-3">Harga Jual</th>
+                                        <th class="px-4 py-3">KWh</th>
                                         <th class="px-4 py-3 text-right">Aksi</th>
                                     </tr>
                                 </thead>
@@ -161,6 +171,7 @@
                                             <td class="px-4 py-3 text-neutral-500 dark:text-neutral-400">{{ $index + 1 }}</td>
                                             <td class="px-4 py-3 font-semibold">Rp {{ number_format($token->token_amount, 0, ',', '.') }}</td>
                                             <td class="px-4 py-3 text-neutral-700 dark:text-neutral-300">Rp {{ number_format($token->price, 0, ',', '.') }}</td>
+                                            <td class="px-4 py-3 text-neutral-700 dark:text-neutral-300">{{ number_format($token->kwh, 2, ',', '.') }} kWh</td>
                                             <td class="px-4 py-3">
                                                 <div class="flex items-center justify-end gap-1">
                                                     <button type="button" data-row-toggle="edit-token-{{ $token->id }}"
@@ -180,7 +191,7 @@
                                             </td>
                                         </tr>
                                         <tr id="edit-token-{{ $token->id }}" class="hidden bg-neutral-50 dark:bg-neutral-800/40">
-                                            <td colspan="4" class="px-4 py-3">
+                                            <td colspan="5" class="px-4 py-3">
                                                 <form method="POST" action="{{ route('pengaturan.nota.token.update', $token) }}"
                                                     class="flex flex-col gap-2 sm:flex-row sm:items-end">
                                                     @csrf
@@ -195,6 +206,11 @@
                                                         <input name="price" type="number" min="0" step="1" required value="{{ $token->price }}"
                                                             class="block w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-neutral-600 dark:bg-neutral-800" />
                                                     </div>
+                                                    <div class="flex-1">
+                                                        <label class="mb-1 block text-xs font-semibold text-neutral-600 dark:text-neutral-400">KWh Didapat</label>
+                                                        <input name="kwh" type="number" min="0" step="0.01" required value="{{ $token->kwh }}"
+                                                            class="block w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-neutral-600 dark:bg-neutral-800" />
+                                                    </div>
                                                     <div class="flex gap-2">
                                                         <button type="submit"
                                                             class="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-700">Simpan</button>
@@ -206,7 +222,7 @@
                                         </tr>
                                     @empty
                                         <tr class="bg-white dark:bg-neutral-900">
-                                            <td colspan="4" class="px-4 py-12 text-center">
+                                            <td colspan="5" class="px-4 py-12 text-center">
                                                 <p class="text-sm font-semibold">Belum ada harga token</p>
                                                 <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Tambahkan harga token melalui form di samping.</p>
                                             </td>

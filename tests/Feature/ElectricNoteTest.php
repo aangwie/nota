@@ -24,6 +24,7 @@ class ElectricNoteTest extends TestCase
         ElectricityTokenPrice::query()->create([
             'token_amount' => 20000,
             'price' => 21500,
+            'kwh' => 13.7,
         ]);
 
         Setting::put('company_name', 'PT Sumber Makmur');
@@ -58,6 +59,7 @@ class ElectricNoteTest extends TestCase
         $this->assertSame(21500, $note->token_price);
         $this->assertSame(2500, $note->admin_fee);
         $this->assertSame(24000, $note->total());
+        $this->assertEqualsWithDelta(13.7, $note->kwh, 0.001);
         $this->assertMatchesRegularExpression('/^\d{4}(-\d{4}){4}$/', $note->token_code);
     }
 
@@ -104,6 +106,7 @@ class ElectricNoteTest extends TestCase
             'purchase_date' => '2026-12-02',
             'token_amount' => 20000,
             'token_code' => '4657-8765-3984-2388-9098',
+            'kwh' => 13.7,
             'token_price' => 21500,
             'admin_fee' => 2500,
         ]);
@@ -115,6 +118,7 @@ class ElectricNoteTest extends TestCase
             ->assertSee('PT Sumber Makmur')
             ->assertSee('Andi Wijaya')
             ->assertSee('4657-8765-3984-2388-9098')
+            ->assertSee('13,70 kWh')
             ->assertSee('Rp 24.000');
     }
 }

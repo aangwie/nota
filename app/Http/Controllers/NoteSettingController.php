@@ -75,6 +75,7 @@ class NoteSettingController extends Controller
         $data = $request->validate([
             'token_amount' => ['required', 'integer', 'min:1', 'unique:electricity_token_prices,token_amount'],
             'price' => ['required', 'integer', 'min:0'],
+            'kwh' => ['required', 'numeric', 'min:0'],
         ]);
 
         ElectricityTokenPrice::query()->create($data);
@@ -90,6 +91,7 @@ class NoteSettingController extends Controller
         $data = $request->validate([
             'token_amount' => ['required', 'integer', 'min:1', 'unique:electricity_token_prices,token_amount,'.$tokenPrice->id],
             'price' => ['required', 'integer', 'min:0'],
+            'kwh' => ['required', 'numeric', 'min:0'],
         ]);
 
         $tokenPrice->update($data);

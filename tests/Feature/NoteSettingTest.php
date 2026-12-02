@@ -61,17 +61,20 @@ class NoteSettingTest extends TestCase
             ->post('/pengaturan-nota/token', [
                 'token_amount' => 20000,
                 'price' => 21500,
+                'kwh' => 13.7,
             ])
             ->assertRedirect();
 
         $token = ElectricityTokenPrice::query()->firstOrFail();
         $this->assertSame(20000, $token->token_amount);
         $this->assertSame(21500, $token->price);
+        $this->assertEqualsWithDelta(13.7, $token->kwh, 0.001);
 
         $this->actingAs($this->user)
             ->put("/pengaturan-nota/token/{$token->id}", [
                 'token_amount' => 50000,
                 'price' => 52500,
+                'kwh' => 33.33,
             ])
             ->assertRedirect();
 
@@ -80,6 +83,7 @@ class NoteSettingTest extends TestCase
             'token_amount' => 50000,
             'price' => 52500,
         ]);
+        $this->assertEqualsWithDelta(33.33, $token->fresh()->kwh, 0.001);
 
         $this->actingAs($this->user)
             ->delete("/pengaturan-nota/token/{$token->id}")

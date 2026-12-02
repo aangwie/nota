@@ -67,6 +67,10 @@
                     <span class="text-neutral-500">Nominal Token</span>
                     <span class="text-right font-semibold">Rp {{ number_format($note->token_amount, 0, ',', '.') }}</span>
                 </div>
+                <div class="flex items-start justify-between gap-4">
+                    <span class="text-neutral-500">KWh Didapat</span>
+                    <span class="text-right font-semibold">{{ number_format($note->kwh, 2, ',', '.') }} kWh</span>
+                </div>
             </div>
 
             @if ($note->token_code)

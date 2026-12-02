@@ -12,6 +12,7 @@ class ElectricityNote extends Model
         'purchase_date',
         'token_amount',
         'token_code',
+        'kwh',
         'token_price',
         'admin_fee',
     ];
@@ -23,6 +24,7 @@ class ElectricityNote extends Model
             'token_amount' => 'integer',
             'token_price' => 'integer',
             'admin_fee' => 'integer',
+            'kwh' => 'float',
         ];
     }
 

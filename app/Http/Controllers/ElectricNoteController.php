@@ -87,9 +87,12 @@ class ElectricNoteController extends Controller
             'token_amount' => ['required', 'integer', 'min:1', 'exists:electricity_token_prices,token_amount'],
         ]);
 
-        $data['token_price'] = (int) ElectricityTokenPrice::query()
+        $tokenPrice = ElectricityTokenPrice::query()
             ->where('token_amount', $data['token_amount'])
-            ->value('price');
+            ->first();
+
+        $data['token_price'] = (int) ($tokenPrice?->price ?? 0);
+        $data['kwh'] = (float) ($tokenPrice?->kwh ?? 0);
 
         $data['admin_fee'] = (int) Setting::get('listrik_admin_fee', 0);
 
