@@ -85,7 +85,7 @@
 
             <form method="POST" action="{{ route('nota.internet.store') }}" class="p-6">
                 @csrf
-                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-[2fr_2fr_1fr_auto] xl:items-end">
+                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-[1.8fr_1.8fr_1.3fr_1fr_auto] xl:items-end">
                     <div>
                         <label for="customer_id" class="mb-1.5 block text-sm font-semibold text-neutral-700 dark:text-neutral-300">Data Pelanggan</label>
                         <select id="customer_id" name="customer_id" required @disabled($customers->isEmpty())
@@ -106,6 +106,17 @@
                             @foreach ($packages as $package)
                                 <option value="{{ $package->id }}" @selected((string) old('internet_package_id') === (string) $package->id)>
                                     {{ $package->name }} &middot; Rp {{ number_format($package->price, 0, ',', '.') }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="service_type" class="mb-1.5 block text-sm font-semibold text-neutral-700 dark:text-neutral-300">Jenis Layanan</label>
+                        <select id="service_type" name="service_type" required
+                            class="block w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm shadow-sm transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-neutral-700 dark:bg-neutral-800">
+                            @foreach ($serviceTypes as $serviceType)
+                                <option value="{{ $serviceType }}" @selected(old('service_type', $serviceTypes[0]) === $serviceType)>
+                                    {{ $serviceType }}
                                 </option>
                             @endforeach
                         </select>
@@ -268,7 +279,7 @@
                                     <tr id="edit-note-{{ $note->id }}" data-dt-edit class="hidden bg-neutral-50 dark:bg-neutral-800/40">
                                         <td colspan="5" class="px-4 py-4">
                                             <form method="POST" action="{{ route('nota.internet.update', $note) }}"
-                                                class="grid gap-2 sm:grid-cols-2 xl:grid-cols-[2fr_2fr_1fr_auto] xl:items-end">
+                                                class="grid gap-2 sm:grid-cols-2 xl:grid-cols-[1.8fr_1.8fr_1.3fr_1fr_auto] xl:items-end">
                                                 @csrf
                                                 @method('PUT')
                                                 @php($selectedCustomerId = $note->customer_id ?? $customers->firstWhere('internet_number', $note->internet_number)?->id)
@@ -293,6 +304,17 @@
                                                         @foreach ($packages as $package)
                                                             <option value="{{ $package->id }}" @selected((string) $selectedPackageId === (string) $package->id)>
                                                                 {{ $package->name }} &middot; Rp {{ number_format($package->price, 0, ',', '.') }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label class="mb-1 block text-xs font-semibold text-neutral-600 dark:text-neutral-400">Jenis Layanan</label>
+                                                    <select name="service_type" required
+                                                        class="block w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-neutral-600 dark:bg-neutral-800">
+                                                        @foreach ($serviceTypes as $serviceType)
+                                                            <option value="{{ $serviceType }}" @selected($note->service_type === $serviceType)>
+                                                                {{ $serviceType }}
                                                             </option>
                                                         @endforeach
                                                     </select>

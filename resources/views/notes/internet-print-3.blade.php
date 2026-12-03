@@ -32,6 +32,10 @@
                     <p class="mt-0.5 text-sm font-bold">{{ $note->payment_date->translatedFormat('F Y') }}</p>
                 </div>
                 <div class="rounded-xl bg-neutral-50 p-3 dark:bg-neutral-800/50">
+                    <p class="text-[11px] font-bold uppercase tracking-wide text-neutral-500">Jenis Layanan</p>
+                    <p class="mt-0.5 text-sm font-bold">{{ $note->service_type ?: '-' }}</p>
+                </div>
+                <div class="rounded-xl bg-neutral-50 p-3 dark:bg-neutral-800/50">
                     <p class="text-[11px] font-bold uppercase tracking-wide text-neutral-500">Nomor Internet</p>
                     <p class="mt-0.5 font-mono text-sm font-bold">{{ $note->internet_number }}</p>
                 </div>

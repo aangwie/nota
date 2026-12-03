@@ -21,6 +21,10 @@
                 <span class="text-neutral-500">Bulan dan Tahun</span>
                 <span class="text-right font-bold">{{ $note->payment_date->translatedFormat('F Y') }}</span>
             </div>
+            <div class="flex items-start justify-between gap-3">
+                <span class="text-neutral-500">Jenis Layanan</span>
+                <span class="text-right font-bold">{{ $note->service_type ?: '-' }}</span>
+            </div>
         </div>
 
         <div class="my-4 border-t border-dashed border-neutral-400"></div>

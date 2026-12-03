@@ -18,6 +18,7 @@ class InternetNoteFactory extends Factory
     public function definition(): array
     {
         return [
+            'service_type' => fake()->randomElement(InternetNote::SERVICE_TYPES),
             'internet_number' => fake()->unique()->numerify('##########'),
             'internet_name' => fake()->name(),
             'customer_name' => fake()->name(),

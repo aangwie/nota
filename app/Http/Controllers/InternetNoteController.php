@@ -25,6 +25,7 @@ class InternetNoteController extends Controller
                 ->orderBy('name')
                 ->get(),
             'packages' => InternetPackage::query()->orderBy('price')->get(),
+            'serviceTypes' => InternetNote::SERVICE_TYPES,
             'internetAdminFee' => (int) Setting::get('internet_admin_fee', 0),
         ]);
     }
@@ -94,6 +95,7 @@ class InternetNoteController extends Controller
                 Rule::exists('customers', 'id')->whereNotNull('internet_number'),
             ],
             'internet_package_id' => ['required', 'integer', 'exists:internet_packages,id'],
+            'service_type' => ['required', 'string', Rule::in(InternetNote::SERVICE_TYPES)],
             'payment_date' => ['required', 'date'],
         ]);
 

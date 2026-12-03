@@ -8,6 +8,7 @@ use App\Models\InternetPackage;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class InternetNoteTest extends TestCase
@@ -48,6 +49,8 @@ class InternetNoteTest extends TestCase
             ->assertOk()
             ->assertSee('Tambah Nota Internet')
             ->assertSee('Pilih Paket Internet')
+            ->assertSee('Jenis Layanan')
+            ->assertSee('Indihome/Telkom')
             ->assertSee('Tanggal Bayar')
             ->assertSee('Budi Santoso')
             ->assertSee('Paket 10 Mbps')
@@ -60,6 +63,7 @@ class InternetNoteTest extends TestCase
             ->post('/nota-internet', [
                 'customer_id' => $this->customer->id,
                 'internet_package_id' => $this->package->id,
+                'service_type' => 'CBN',
                 'payment_date' => '2026-08-21',
             ])
             ->assertRedirect(route('nota.internet'));
@@ -68,6 +72,7 @@ class InternetNoteTest extends TestCase
 
         $this->assertSame($this->customer->id, $note->customer_id);
         $this->assertSame($this->package->id, $note->internet_package_id);
+        $this->assertSame('CBN', $note->service_type);
         $this->assertSame('99887766', $note->internet_number);
         $this->assertSame('Budi Santoso', $note->internet_name);
         $this->assertSame('Budi Santoso', $note->customer_name);
@@ -102,6 +107,7 @@ class InternetNoteTest extends TestCase
             ->put("/nota-internet/{$note->id}", [
                 'customer_id' => $customer->id,
                 'internet_package_id' => $package->id,
+                'service_type' => 'Data Buana Nusantara',
                 'payment_date' => '2026-08-21',
             ])
             ->assertRedirect(route('nota.internet'));
@@ -110,6 +116,7 @@ class InternetNoteTest extends TestCase
             'id' => $note->id,
             'customer_id' => $customer->id,
             'internet_package_id' => $package->id,
+            'service_type' => 'Data Buana Nusantara',
             'internet_number' => '11223344',
             'package_name' => 'Paket 20 Mbps',
             'package_price' => 250000,
@@ -139,10 +146,42 @@ class InternetNoteTest extends TestCase
         $this->assertDatabaseMissing('internet_notes', ['customer_id' => $customer->id]);
     }
 
+    /**
+     * @return array<string, array{0: string|null}>
+     */
+    public static function invalidServiceTypes(): array
+    {
+        return [
+            'missing' => [null],
+            'unknown' => ['Tidak Dikenal'],
+        ];
+    }
+
+    #[DataProvider('invalidServiceTypes')]
+    public function test_internet_note_requires_a_known_service_type(?string $serviceType): void
+    {
+        $payload = [
+            'customer_id' => $this->customer->id,
+            'internet_package_id' => $this->package->id,
+            'payment_date' => '2026-08-21',
+        ];
+
+        if ($serviceType !== null) {
+            $payload['service_type'] = $serviceType;
+        }
+
+        $this->actingAs($this->user)
+            ->post('/nota-internet', $payload)
+            ->assertSessionHasErrors(['service_type']);
+
+        $this->assertDatabaseMissing('internet_notes', ['customer_id' => $this->customer->id]);
+    }
+
     public function test_internet_note_can_be_printed_with_indonesian_date(): void
     {
         $note = InternetNote::query()->create([
             'note_number' => '26082109327',
+            'service_type' => 'CBN',
             'internet_number' => '99887766',
             'internet_name' => 'Budi Santoso',
             'customer_name' => 'Andi Wijaya',
@@ -159,6 +198,8 @@ class InternetNoteTest extends TestCase
                 ->assertSee('data-print-model="'.$model.'"', false)
                 ->assertSee('Nota Pembayaran Internet')
                 ->assertSee('PT Sumber Makmur')
+                ->assertSee('Jenis Layanan')
+                ->assertSee('CBN')
                 ->assertSee('26082109327')
                 ->assertSee($model === 2 ? '21/08/2026' : '21 Agustus 2026')
                 ->assertSee('Agustus 2026')

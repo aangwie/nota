@@ -15,10 +15,17 @@ class InternetNote extends Model
 
     use HasNoteNumber;
 
+    public const SERVICE_TYPES = [
+        'Indihome/Telkom',
+        'CBN',
+        'Data Buana Nusantara',
+    ];
+
     protected $fillable = [
         'note_number',
         'customer_id',
         'internet_package_id',
+        'service_type',
         'internet_number',
         'internet_name',
         'customer_name',
