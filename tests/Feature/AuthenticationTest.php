@@ -58,5 +58,6 @@ class AuthenticationTest extends TestCase
         $this->actingAs($user)->get('/data-pelanggan')->assertOk();
         $this->actingAs($user)->get('/pengaturan-nota')->assertOk();
         $this->actingAs($user)->get('/pengaturan-aplikasi')->assertOk();
+        $this->actingAs($user)->get('/pengaturan-user')->assertOk();
     }
 }

@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ElectricNoteController;
 use App\Http\Controllers\InternetNoteController;
 use App\Http\Controllers\NoteSettingController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -58,4 +59,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/pengaturan-aplikasi/migrate', [AppSettingController::class, 'migrate'])->name('pengaturan.aplikasi.migrate');
     Route::post('/pengaturan-aplikasi/clear-cache', [AppSettingController::class, 'clearCache'])->name('pengaturan.aplikasi.clear-cache');
     Route::post('/pengaturan-aplikasi/storage-link', [AppSettingController::class, 'storageLink'])->name('pengaturan.aplikasi.storage-link');
+
+    Route::get('/pengaturan-user', [UserController::class, 'index'])->name('pengaturan.user');
+    Route::put('/pengaturan-user/email', [UserController::class, 'updateEmail'])->name('pengaturan.user.email');
+    Route::put('/pengaturan-user/password', [UserController::class, 'updatePassword'])->name('pengaturan.user.password');
 });
