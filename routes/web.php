@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AppSettingController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ElectricNoteController;
 use App\Http\Controllers\InternetNoteController;
@@ -29,6 +30,16 @@ Route::middleware('auth')->group(function () {
     Route::delete('/nota-listrik/{note}', [ElectricNoteController::class, 'destroy'])->name('nota.listrik.destroy');
     Route::get('/nota-listrik/{note}/print', [ElectricNoteController::class, 'print'])->name('nota.listrik.print');
     Route::get('/nota-internet', [InternetNoteController::class, 'index'])->name('nota.internet');
+    Route::post('/nota-internet', [InternetNoteController::class, 'store'])->name('nota.internet.store');
+    Route::put('/nota-internet/{note}', [InternetNoteController::class, 'update'])->name('nota.internet.update');
+    Route::delete('/nota-internet/{note}', [InternetNoteController::class, 'destroy'])->name('nota.internet.destroy');
+    Route::get('/nota-internet/{note}/print', [InternetNoteController::class, 'print'])->name('nota.internet.print');
+
+    Route::get('/data-pelanggan', [CustomerController::class, 'index'])->name('data.pelanggan');
+    Route::post('/data-pelanggan', [CustomerController::class, 'store'])->name('data.pelanggan.store');
+    Route::put('/data-pelanggan/{customer}', [CustomerController::class, 'update'])->name('data.pelanggan.update');
+    Route::delete('/data-pelanggan/{customer}', [CustomerController::class, 'destroy'])->name('data.pelanggan.destroy');
+
     Route::get('/pengaturan-nota', [NoteSettingController::class, 'index'])->name('pengaturan.nota');
     Route::put('/pengaturan-nota/perusahaan', [NoteSettingController::class, 'updateCompany'])->name('pengaturan.nota.company');
     Route::put('/pengaturan-nota/biaya-admin-listrik', [NoteSettingController::class, 'updateElectricityAdminFee'])->name('pengaturan.nota.admin-listrik');
@@ -43,4 +54,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/pengaturan-nota/paket/{package}', [NoteSettingController::class, 'destroyPackage'])->name('pengaturan.nota.package.destroy');
 
     Route::get('/pengaturan-aplikasi', [AppSettingController::class, 'index'])->name('pengaturan.aplikasi');
+    Route::post('/pengaturan-aplikasi/github', [AppSettingController::class, 'updateFromGithub'])->name('pengaturan.aplikasi.github');
+    Route::post('/pengaturan-aplikasi/migrate', [AppSettingController::class, 'migrate'])->name('pengaturan.aplikasi.migrate');
+    Route::post('/pengaturan-aplikasi/clear-cache', [AppSettingController::class, 'clearCache'])->name('pengaturan.aplikasi.clear-cache');
+    Route::post('/pengaturan-aplikasi/storage-link', [AppSettingController::class, 'storageLink'])->name('pengaturan.aplikasi.storage-link');
 });

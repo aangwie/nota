@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
 use App\Models\ElectricityNote;
 use App\Models\ElectricityTokenPrice;
 use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ElectricNoteController extends Controller
@@ -18,6 +20,10 @@ class ElectricNoteController extends Controller
     {
         return view('notes.electric', [
             'notes' => ElectricityNote::query()->orderByDesc('purchase_date')->orderByDesc('id')->get(),
+            'customers' => Customer::query()
+                ->whereNotNull('pln_number')
+                ->orderBy('name')
+                ->get(),
             'tokenPrices' => ElectricityTokenPrice::query()->orderBy('token_amount')->get(),
             'listrikAdminFee' => (int) Setting::get('listrik_admin_fee', 0),
         ]);
@@ -47,6 +53,10 @@ class ElectricNoteController extends Controller
             $data['token_code'] = ElectricityNote::generateTokenCode();
         }
 
+        if (! $note->note_number) {
+            $data['note_number'] = ElectricityNote::generateNoteNumber();
+        }
+
         $note->update($data);
 
         return redirect()->route('nota.listrik')->with('success', 'Nota listrik berhasil diperbarui.');
@@ -65,10 +75,14 @@ class ElectricNoteController extends Controller
     /**
      * Tampilkan nota listrik untuk dicetak.
      */
-    public function print(ElectricityNote $note): View
+    public function print(Request $request, ElectricityNote $note): View
     {
-        return view('notes.electric-print', [
+        $model = $request->integer('model', 1);
+        $model = in_array($model, [1, 2, 3], true) ? $model : 1;
+
+        return view($model === 1 ? 'notes.electric-print' : "notes.electric-print-{$model}", [
             'note' => $note,
+            'model' => $model,
             'companyName' => Setting::get('company_name', config('app.name')),
         ]);
     }
@@ -81,11 +95,21 @@ class ElectricNoteController extends Controller
     private function validated(Request $request): array
     {
         $data = $request->validate([
-            'pln_number' => ['required', 'string', 'max:50'],
-            'customer_name' => ['required', 'string', 'max:255'],
+            'customer_id' => [
+                'required',
+                'integer',
+                Rule::exists('customers', 'id')->whereNotNull('pln_number'),
+            ],
             'purchase_date' => ['required', 'date'],
             'token_amount' => ['required', 'integer', 'min:1', 'exists:electricity_token_prices,token_amount'],
         ]);
+
+        $customer = Customer::query()->findOrFail($data['customer_id']);
+
+        $data['pln_number'] = $customer->pln_number;
+        $data['meter_number'] = $customer->meter_number;
+        $data['pln_name'] = $customer->pln_name;
+        $data['customer_name'] = $customer->name;
 
         $tokenPrice = ElectricityTokenPrice::query()
             ->where('token_amount', $data['token_amount'])

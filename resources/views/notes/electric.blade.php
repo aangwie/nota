@@ -46,6 +46,25 @@
             </div>
         @endif
 
+        @if ($customers->isEmpty())
+            <div class="flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/40 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-start gap-3">
+                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3h.008v.008H12v-.008ZM21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>
+                    </span>
+                    <p class="text-sm font-medium text-amber-800 dark:text-amber-200">
+                        Belum ada data pelanggan PLN. Tambahkan terlebih dahulu agar nota dapat dibuat.
+                    </p>
+                </div>
+                <a href="{{ route('data.pelanggan') }}"
+                    class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-700">
+                    Buka Data Pelanggan
+                </a>
+            </div>
+        @endif
+
         <section class="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
             <div class="flex items-start gap-4 border-b border-neutral-200 p-6 dark:border-neutral-800">
                 <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-600 text-white shadow-lg shadow-brand-500/25">
@@ -66,18 +85,18 @@
 
             <form method="POST" action="{{ route('nota.listrik.store') }}" class="p-6">
                 @csrf
-                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5 xl:items-end">
+                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_auto] xl:items-end">
                     <div>
-                        <label for="pln_number" class="mb-1.5 block text-sm font-semibold text-neutral-700 dark:text-neutral-300">Nomor PLN</label>
-                        <input id="pln_number" name="pln_number" type="text" required
-                            value="{{ old('pln_number') }}" placeholder="14 digit nomor PLN"
-                            class="block w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm shadow-sm transition placeholder:text-neutral-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-neutral-700 dark:bg-neutral-800 dark:placeholder:text-neutral-500" />
-                    </div>
-                    <div>
-                        <label for="customer_name" class="mb-1.5 block text-sm font-semibold text-neutral-700 dark:text-neutral-300">Nama Pelanggan</label>
-                        <input id="customer_name" name="customer_name" type="text" required
-                            value="{{ old('customer_name') }}" placeholder="Nama pelanggan"
-                            class="block w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm shadow-sm transition placeholder:text-neutral-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-neutral-700 dark:bg-neutral-800 dark:placeholder:text-neutral-500" />
+                        <label for="customer_id" class="mb-1.5 block text-sm font-semibold text-neutral-700 dark:text-neutral-300">Data Pelanggan</label>
+                        <select id="customer_id" name="customer_id" required @disabled($customers->isEmpty())
+                            class="block w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm shadow-sm transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:cursor-not-allowed disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-800">
+                            <option value="" disabled @selected(! old('customer_id'))>Pilih data pelanggan</option>
+                            @foreach ($customers as $customer)
+                                <option value="{{ $customer->id }}" @selected((string) old('customer_id') === (string) $customer->id)>
+                                    {{ $customer->name }} &middot; {{ $customer->pln_number }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
                     <div>
                         <label for="purchase_date" class="mb-1.5 block text-sm font-semibold text-neutral-700 dark:text-neutral-300">Tanggal Beli</label>
@@ -97,7 +116,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <button type="submit" @disabled($tokenPrices->isEmpty())
+                    <button type="submit" @disabled($tokenPrices->isEmpty() || $customers->isEmpty())
                         class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-500 to-accent-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-500/25 transition hover:from-brand-600 hover:to-accent-700 disabled:cursor-not-allowed disabled:opacity-60">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -162,7 +181,7 @@
                                     <th class="px-4 py-3">
                                         <button type="button" data-dt-sort data-col="0" data-type="text"
                                             class="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wide transition hover:text-brand-600 dark:hover:text-brand-400">
-                                            Nomor PLN
+                                            ID Pelanggan
                                             <svg data-dt-sort-icon class="h-3.5 w-3.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 15 3.75 3.75L15.75 15M8.25 9 12 5.25 15.75 9" />
                                             </svg>
@@ -212,6 +231,9 @@
                                         <td class="px-4 py-3">
                                             <div class="flex items-center justify-end gap-1">
                                                 <a href="{{ route('nota.listrik.print', $note) }}" target="_blank" rel="noopener"
+                                                    data-print-select
+                                                    data-print-url="{{ route('nota.listrik.print', $note) }}"
+                                                    data-print-title="Nota Listrik {{ $note->note_number }} - {{ $note->customer_name }}"
                                                     title="Cetak nota" aria-label="Cetak nota"
                                                     class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 transition hover:bg-brand-50 hover:text-brand-600 dark:text-neutral-400 dark:hover:bg-brand-950/40 dark:hover:text-brand-400">
                                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -242,18 +264,21 @@
                                     <tr id="edit-note-{{ $note->id }}" data-dt-edit class="hidden bg-neutral-50 dark:bg-neutral-800/40">
                                         <td colspan="5" class="px-4 py-4">
                                             <form method="POST" action="{{ route('nota.listrik.update', $note) }}"
-                                                class="grid gap-2 sm:grid-cols-2 xl:grid-cols-[1.5fr_1.5fr_1fr_1fr_auto] xl:items-end">
+                                                class="grid gap-2 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_auto] xl:items-end">
                                                 @csrf
                                                 @method('PUT')
+                                                @php($selectedCustomerId = $note->customer_id ?? $customers->firstWhere('pln_number', $note->pln_number)?->id)
                                                 <div>
-                                                    <label class="mb-1 block text-xs font-semibold text-neutral-600 dark:text-neutral-400">Nomor PLN</label>
-                                                    <input name="pln_number" type="text" required value="{{ $note->pln_number }}"
-                                                        class="block w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-neutral-600 dark:bg-neutral-800" />
-                                                </div>
-                                                <div>
-                                                    <label class="mb-1 block text-xs font-semibold text-neutral-600 dark:text-neutral-400">Nama Pelanggan</label>
-                                                    <input name="customer_name" type="text" required value="{{ $note->customer_name }}"
-                                                        class="block w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-neutral-600 dark:bg-neutral-800" />
+                                                    <label class="mb-1 block text-xs font-semibold text-neutral-600 dark:text-neutral-400">Data Pelanggan</label>
+                                                    <select name="customer_id" required
+                                                        class="block w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-neutral-600 dark:bg-neutral-800">
+                                                        <option value="" disabled @selected(! $selectedCustomerId)>Pilih data pelanggan</option>
+                                                        @foreach ($customers as $customer)
+                                                            <option value="{{ $customer->id }}" @selected((string) $selectedCustomerId === (string) $customer->id)>
+                                                                {{ $customer->name }} &middot; {{ $customer->pln_number }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
                                                 </div>
                                                 <div>
                                                     <label class="mb-1 block text-xs font-semibold text-neutral-600 dark:text-neutral-400">Tanggal Beli</label>

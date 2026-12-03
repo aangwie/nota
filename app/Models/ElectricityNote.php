@@ -2,12 +2,20 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasNoteNumber;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ElectricityNote extends Model
 {
+    use HasNoteNumber;
+
     protected $fillable = [
+        'note_number',
+        'customer_id',
         'pln_number',
+        'meter_number',
+        'pln_name',
         'customer_name',
         'purchase_date',
         'token_amount',
@@ -26,6 +34,14 @@ class ElectricityNote extends Model
             'admin_fee' => 'integer',
             'kwh' => 'float',
         ];
+    }
+
+    /**
+     * Pelanggan yang terkait dengan nota.
+     */
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
     }
 
     /**

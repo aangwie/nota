@@ -1,3 +1,6 @@
+import Swal from 'sweetalert2';
+import 'sweetalert2/dist/sweetalert2.min.css';
+
 const root = document.documentElement;
 
 function applyTheme(theme) {
@@ -250,4 +253,75 @@ document.querySelectorAll('[data-datatable]').forEach((root) => {
     });
 
     apply();
+});
+
+const printModels = [
+    { value: '1', label: 'Model 1', name: 'Klasik', description: 'Kartu nota bersih dan rapi' },
+    { value: '2', label: 'Model 2', name: 'Struk', description: 'Tampilan struk kasir monospace' },
+    { value: '3', label: 'Model 3', name: 'Modern', description: 'Header tebal dengan ringkasan kontras' },
+];
+
+const printModelOption = (model, checked) => `
+    <div class="print-model-choice">
+        <input type="radio" id="print-model-${model.value}" name="print-model" value="${model.value}" class="peer sr-only" ${checked ? 'checked' : ''}>
+        <label for="print-model-${model.value}"
+            class="flex cursor-pointer items-center gap-3 rounded-xl border-2 border-neutral-200 bg-white p-3 transition hover:border-brand-300 peer-checked:border-brand-500 peer-checked:bg-brand-50 dark:border-neutral-700 dark:bg-neutral-800 dark:peer-checked:border-brand-400 dark:peer-checked:bg-brand-950/40">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-accent-600 text-sm font-extrabold text-white">
+                ${model.value}
+            </span>
+            <span class="min-w-0 flex-1 text-left">
+                <span class="block text-sm font-bold text-neutral-900 dark:text-neutral-100">${model.label} &mdash; ${model.name}</span>
+                <span class="block text-xs text-neutral-500 dark:text-neutral-400">${model.description}</span>
+            </span>
+            <span class="print-model-dot h-5 w-5 shrink-0 rounded-full border-2 border-neutral-300 bg-white transition dark:border-neutral-600 dark:bg-neutral-800"></span>
+        </label>
+    </div>
+`;
+
+document.querySelectorAll('[data-print-select]').forEach((link) => {
+    link.addEventListener('click', async (event) => {
+        event.preventDefault();
+
+        const isDark = root.classList.contains('dark');
+        const { value } = await Swal.fire({
+            title: 'Pilih Model Nota',
+            icon: 'question',
+            html: `
+                <p class="mb-3 text-sm text-neutral-500 dark:text-neutral-400">${link.dataset.printTitle}</p>
+                <div class="space-y-2">
+                    ${printModels.map((model, index) => printModelOption(model, index === 0)).join('')}
+                </div>
+            `,
+            width: '28rem',
+            showCancelButton: true,
+            confirmButtonText: 'Buka Cetak',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#ea580c',
+            cancelButtonColor: isDark ? '#404040' : '#737373',
+            background: isDark ? '#171717' : '#ffffff',
+            color: isDark ? '#f5f5f5' : '#171717',
+            focusConfirm: false,
+            customClass: {
+                popup: 'rounded-2xl',
+                title: 'text-lg font-bold',
+                htmlContainer: 'text-left',
+            },
+            preConfirm: () => {
+                const selected = Swal.getHtmlContainer()?.querySelector('input[name="print-model"]:checked');
+
+                if (!selected) {
+                    Swal.showValidationMessage('Pilih salah satu model nota.');
+                    return false;
+                }
+
+                return selected.value;
+            },
+        });
+
+        if (value) {
+            const url = new URL(link.dataset.printUrl, window.location.origin);
+            url.searchParams.set('model', value);
+            window.open(url.toString(), '_blank', 'noopener');
+        }
+    });
 });
